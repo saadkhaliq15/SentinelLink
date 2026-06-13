@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: info-sec-project-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: e2ee-messaging
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - e2ee-network
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: info-sec-project-mongo-express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017/
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+    depends_on:
+      - mongodb
+    networks:
+      - e2ee-network
+
+volumes:
+  mongodb-data:
+    driver: local
+
+networks:
+  e2ee-network:
+    driver: bridge
+
